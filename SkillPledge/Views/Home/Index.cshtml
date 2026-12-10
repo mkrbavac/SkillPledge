@@ -1,8 +1,102 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+
+@{
+    ViewData["Title"] = "SkillPledge";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-hero rounded-4 p-4 p-lg-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+            <p class="text-uppercase fw-semibold small mb-2">Ideas grow when we share what we know</p>
+            <h1 class="display-5 fw-bold mb-3">Back projects with your knowledge – not with money</h1>
+            <p class="lead mb-4">Students bring their skills and time together to make meaningful projects happen.</p>
+            <a class="btn btn-primary btn-lg" asp-controller="Projects" asp-action="Index">Browse projects</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-outline-primary btn-lg ms-sm-2 mt-2 mt-sm-0" asp-controller="Projects" asp-action="Create">Post a project</a>
+            }
+            else
+            {
+                <a class="btn btn-outline-primary btn-lg ms-sm-2 mt-2 mt-sm-0" asp-area="Identity" asp-page="/Account/Register">Register</a>
+            }
+        </div>
+        <div class="col-lg-4">
+            <ol class="home-steps list-unstyled mb-0">
+                <li><span>1</span><strong>Post a project</strong></li>
+                <li><span>2</span><strong>Students offer skills and hours</strong></li>
+                <li><span>3</span><strong>Work together</strong></li>
+            </ol>
+        </div>
+    </div>
+</section>
+
+<section class="mb-5" aria-labelledby="impact-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 id="impact-heading" class="h3 mb-1">Our community in action</h2>
+            <p class="text-muted mb-0">Every number represents time and knowledge shared.</p>
+        </div>
+    </div>
+    <div class="row row-cols-2 row-cols-lg-4 g-3">
+        <div class="col">
+            <article class="home-stat h-100">
+                <p class="home-stat-value">@Model.OpenProjectCount</p>
+                <h3 class="h6 mb-0">Open projects</h3>
+            </article>
+        </div>
+        <div class="col">
+            <article class="home-stat h-100">
+                <p class="home-stat-value">@Model.PledgeCount</p>
+                <h3 class="h6 mb-0">Pledges</h3>
+            </article>
+        </div>
+        <div class="col">
+            <article class="home-stat h-100">
+                <p class="home-stat-value">@Model.PledgedHours</p>
+                <h3 class="h6 mb-0">Hours of knowledge pledged</h3>
+            </article>
+        </div>
+        <div class="col">
+            <article class="home-stat h-100">
+                <p class="home-stat-value">@Model.SkillsCoveredCount</p>
+                <h3 class="h6 mb-0">Skills covered in total</h3>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section aria-labelledby="projects-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 id="projects-heading" class="h3 mb-1">Newest open projects</h2>
+            <p class="text-muted mb-0">Find an idea where your skills can make a difference.</p>
+        </div>
+        <a class="link-primary fw-semibold" asp-controller="Projects" asp-action="Index">Browse all projects</a>
+    </div>
+
+    @if (Model.NewestOpenProjects.Count == 0)
+    {
+        <div class="alert alert-info" role="status">No open projects yet. Check back soon or post the first one.</div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-3 g-3">
+            @foreach (var project in Model.NewestOpenProjects)
+            {
+                <div class="col">
+                    <article class="card home-project-card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h3 class="h5 card-title mb-0">@project.Title</h3>
+                                <partial name="_StatusBadge" model="project.Status" />
+                            </div>
+                            <p class="card-text home-project-description">@project.Description</p>
+                            <p class="small text-muted mt-auto mb-3">@project.PledgeCount pledge(s)</p>
+                            <a class="btn btn-outline-primary align-self-start" asp-controller="Projects" asp-action="Details" asp-route-id="@project.Id">View project</a>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>
