@@ -28,11 +28,15 @@ public static class DbSeeder
     {
         await db.Database.MigrateAsync();
 
-        if (await db.Skills.AnyAsync()
+        var hasExistingData = await db.Skills.AnyAsync()
             || await db.Projects.AnyAsync()
             || await db.Pledges.AnyAsync()
-            || await userManager.Users.AnyAsync())
+            || await userManager.Users.AnyAsync();
+
+        if (hasExistingData)
         {
+            await CreateDemoUserAsync(userManager, "lea.martin@skillpledge.local");
+            await CreateDemoUserAsync(userManager, "alex.rossi@skillpledge.local");
             return;
         }
 
@@ -121,19 +125,42 @@ public static class DbSeeder
         UserManager<IdentityUser> userManager,
         string email)
     {
-        var user = new IdentityUser
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
         {
-            UserName = email,
-            Email = email
-        };
+            user = new IdentityUser
+            {
+                UserName = email,
+                Email = email
+            };
 
-        var result = await userManager.CreateAsync(user);
+            var createResult = await userManager.CreateAsync(user, "Demo!2026");
+            if (!createResult.Succeeded)
+            {
+                ThrowIdentityErrors(email, createResult);
+            }
+
+            return user;
+        }
+
+        if (!await userManager.HasPasswordAsync(user))
+        {
+            var addPasswordResult = await userManager.AddPasswordAsync(user, "Demo!2026");
+            if (!addPasswordResult.Succeeded)
+            {
+                ThrowIdentityErrors(email, addPasswordResult);
+            }
+        }
+
+        return user;
+    }
+
+    private static void ThrowIdentityErrors(string email, IdentityResult result)
+    {
         if (!result.Succeeded)
         {
             var errors = string.Join("; ", result.Errors.Select(error => $"{error.Code}: {error.Description}"));
             throw new InvalidOperationException($"Could not create demo user '{email}': {errors}");
         }
-
-        return user;
     }
 }
