@@ -10,7 +10,14 @@
             <a asp-action="Index" class="text-decoration-none">&larr; Back to projects</a>
             <h1 class="mt-2">@Model.Title</h1>
         </div>
-        <partial name="_StatusBadge" model="Model.Status" />
+        <div class="d-flex align-items-center gap-2">
+            @if (ViewData["IsOwner"] is true)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Edit</a>
+                <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
+            }
+            <partial name="_StatusBadge" model="Model.Status" />
+        </div>
     </div>
 
     <p class="text-muted">Posted by @Model.Owner.UserName on @Model.CreatedAt.ToString("MMMM d, yyyy")</p>
