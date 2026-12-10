@@ -1,0 +1,14 @@
+@model ProjectFormViewModel
+
+@{
+    ViewData["Title"] = "Edit project";
+}
+
+<h1>Edit project</h1>
+<p class="text-muted">Update your project details, status, and needed skills.</p>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <partial name="_ProjectForm" model="Model" />
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancel</a>
+</form>

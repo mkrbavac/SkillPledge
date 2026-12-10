@@ -20,6 +20,27 @@
     <span asp-validation-for="Deadline" class="text-danger"></span>
 </div>
 
+@if (ViewData["ShowStatus"] is true)
+{
+    <div class="mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" class="form-select">
+            @foreach (var status in Enum.GetValues<ProjectStatus>())
+            {
+                var label = status switch
+                {
+                    ProjectStatus.Open => "Open",
+                    ProjectStatus.InProgress => "In progress",
+                    ProjectStatus.Completed => "Completed",
+                    _ => status.ToString()
+                };
+                <option value="@status" selected="@(Model.Status == status ? "selected" : null)">@label</option>
+            }
+        </select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+}
+
 <fieldset class="mb-4">
     <legend class="col-form-label pt-0">Skills needed</legend>
     <span asp-validation-for="SelectedSkillIds" class="text-danger"></span>
